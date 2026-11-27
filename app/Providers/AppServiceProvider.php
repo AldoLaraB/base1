@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\Post;
+use App\Observers\Blog\PostObserver;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +22,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        $purifierCache = config('purifier.cachePath');
+
+        if (is_string($purifierCache) && $purifierCache !== '') {
+            File::ensureDirectoryExists($purifierCache);
+        }
+
+        Post::observe(PostObserver::class);
     }
 }

@@ -1,3 +1,8 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+.prose iframe {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+}

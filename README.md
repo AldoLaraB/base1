@@ -16,6 +16,8 @@ This repository is a **base**, not a finished product. Product-specific domain c
 | API | Laravel Sanctum 4.5 |
 | Roles & permissions | `spatie/laravel-permission` 8.x |
 | Images | `intervention/image` 3.x |
+| Blog editor | Quill 2 |
+| HTML sanitization | `mews/purifier` 3.4 |
 | Frontend | Blade + Alpine.js + Tailwind CSS 3 + Vite 7 |
 | Tests | Pest 4 |
 | Code style | Laravel Pint |
@@ -46,7 +48,17 @@ This repository is a **base**, not a finished product. Product-specific domain c
 - Avatar management:
   - upload/replace/delete;
   - one primary avatar per user.
-- Pest tests for auth, profile, API, roles, seeder, media and avatar.
+- Blog module:
+  - admin-only post management;
+  - drafts and scheduled publication;
+  - tags and tag pages;
+  - cover images stored through the media library;
+  - Quill WYSIWYG editor;
+  - HTML sanitization with HTMLPurifier;
+  - comments for authenticated users with admin moderation;
+  - newsletter subscribers with opt-in, unsubscribe and queued emails;
+  - SEO metadata, JSON-LD and blog sitemap.
+- Pest tests for auth, profile, API, roles, seeder, media, avatar and blog.
 - Laravel 13 security defaults:
   - session serialization set to `json`;
   - cache `serializable_classes` set to `false`.
@@ -55,14 +67,13 @@ This repository is a **base**, not a finished product. Product-specific domain c
 
 These are extension points for the projects built on this base:
 
-- a complete blog/Post module (CRUD, categories, SEO, translations);
-- an admin UI (the base provides roles and permissions, not an admin panel);
+- a general-purpose admin panel (the blog admin is included; other domain admin UIs are not);
+- blog translations (the blog is intentionally English-only);
+- blog categories (tags are included);
 - settings management;
-- multilingual content management;
-- SEO tooling (sitemap, canonical, hreflang, structured data);
 - payment/billing modules.
 
-The media foundation is ready to support blog/content images, but the blog domain itself must be added by the consuming project or in a future base release.
+The blog module is intentionally generic and product-agnostic. Domain-specific publishing workflows should be added by the consuming project.
 
 ---
 
@@ -172,6 +183,78 @@ Laravel 13 ships its own image API (`Illuminate\Image`) which requires Intervent
 
 ---
 
+## Blog
+
+The blog is English-only and admin-managed.
+
+### Permissions
+
+- Only users with the Spatie `admin` role can access `/admin/blog`.
+- Any authenticated user can comment on published posts.
+- Guests can read published posts and comments.
+- Comment authors and admins can delete comments.
+- Admins can hide or approve comments.
+
+### Routes
+
+Public:
+
+```text
+GET  /blog
+GET  /blog/{slug}
+GET  /blog/tag/{tag}
+POST /blog/{slug}/comments
+DELETE /blog/comments/{comment}
+POST /newsletter/subscribe
+GET  /newsletter/unsubscribe/{token}
+```
+
+Admin:
+
+```text
+GET    /admin/blog
+GET    /admin/blog/create
+POST   /admin/blog
+GET    /admin/blog/{post}/edit
+PUT    /admin/blog/{post}
+DELETE /admin/blog/{post}
+GET    /admin/blog/{post}/comments
+PATCH  /admin/blog/comments/{comment}/toggle
+DELETE /admin/blog/comments/{comment}
+GET    /admin/blog/newsletter/subscribers
+DELETE /admin/blog/newsletter/subscribers/{subscriber}
+```
+
+### Editor and content
+
+- Posts use the Quill editor (`resources/js/post-editor.js`).
+- The content is sanitized server-side by the `post` HTMLPurifier profile.
+- YouTube iframes are normalized to embed URLs; foreign iframes are removed.
+- Cover images use the media library (`cover` collection) and are stored as WebP.
+- Slugs are generated on creation and remain stable when the title changes.
+
+### Newsletter
+
+- Subscription is opt-in from the public blog pages.
+- Subscribers receive queued emails when a post becomes public.
+- Every email contains an unsubscribe link.
+- `notified_at` prevents duplicate sends.
+- Scheduled posts are notified by the `blog:notify-scheduled` command.
+
+### Commands and scheduler
+
+```bash
+php artisan blog:sitemap
+php artisan blog:notify-scheduled
+```
+
+`routes/console.php` schedules:
+
+- `blog:sitemap` daily;
+- `blog:notify-scheduled` every five minutes.
+
+Run a queue worker in production so newsletter emails and the notification job are processed.
+
 ## Roles and permissions
 
 ```php
@@ -219,7 +302,10 @@ The API returns the user through `App\Http\Resources\UserResource`, including ro
 
 ## Testing
 
+The view tests need the Vite manifest, so build the assets first:
+
 ```bash
+npm run build
 php artisan test
 ```
 
@@ -231,6 +317,12 @@ Current suite covers:
 - roles and admin seeder;
 - avatar upload, replacement and deletion;
 - media collections;
+- blog public pages, tags, drafts and scheduling;
+- blog admin authorization and CRUD;
+- comments and moderation;
+- newsletter subscription, unsubscribe, notifications and scheduled posts;
+- blog SEO, JSON-LD and sitemap;
+- video embed normalization;
 - application smoke test.
 
 Code style:
@@ -262,7 +354,9 @@ This base was upgraded to Laravel 13 with the following changes:
 - media storage now uses the configured `public` disk instead of a hardcoded `storage_path`;
 - admin seeder now assigns the `admin` role and runs after the role/permission seeder;
 - session serialization set to `json`;
-- cache `serializable_classes` set to `false`.
+- cache `serializable_classes` set to `false`;
+- added `mews/purifier`, Quill, Tailwind Typography and the blog module;
+- added blog migrations, routes, commands and scheduler entries.
 
 After pulling the upgrade:
 

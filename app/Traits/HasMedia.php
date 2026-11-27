@@ -51,10 +51,11 @@ trait HasMedia
         $modelType = class_basename($this);
         $modelId = $this->id;
 
-        // Genera nome file sicuro
+        // Genera nome file sicuro. Covers are always stored as WebP.
         $extension = $file->getClientOriginalExtension();
+        $storedExtension = $collection === 'cover' ? 'webp' : $extension;
         $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-        $safeName = time().'_'.Str::slug($originalName).'.'.$extension;
+        $safeName = time().'_'.Str::slug($originalName).'.'.$storedExtension;
 
         // Costruisci percorso sul disco pubblico configurato
         $disk = 'public';
@@ -62,6 +63,7 @@ trait HasMedia
         $folderPath = strtolower($modelType).'/'.$modelId.'/'.$collection;
         $storage->makeDirectory($folderPath);
         $fullPath = $storage->path($folderPath.'/'.$safeName);
+        $storedMime = $collection === 'cover' ? 'image/webp' : $mime;
 
         // Ottimizzazione intelligente con Intervention
         try {
@@ -71,6 +73,14 @@ trait HasMedia
                 case 'avatar':
                     $image->cover(300, 300);
                     $quality = 70;
+                    break;
+
+                case 'cover':
+                    $image->scaleDown(
+                        width: (int) config('blog.cover.max_width', 1600),
+                        height: (int) config('blog.cover.max_width', 1600)
+                    );
+                    $quality = (int) config('blog.cover.quality', 82);
                     break;
 
                 case 'post':
@@ -98,9 +108,14 @@ trait HasMedia
             $fileSize = filesize($fullPath);
 
         } catch (\Exception $e) {
-            // Se non è un'immagine o errore, salva originale
+            // Fallback: store the original file with its real extension.
+            if ($collection === 'cover') {
+                $safeName = time().'_'.Str::slug($originalName).'.'.$extension;
+            }
+
             $file->storeAs($folderPath, $safeName, $disk);
-            $fileSize = $file->getSize();
+            $fileSize = $storage->size($folderPath.'/'.$safeName);
+            $storedMime = $mime;
             Log::warning('Intervention failed: '.$e->getMessage());
         }
 
@@ -120,7 +135,7 @@ trait HasMedia
             'disk' => 'public',
             'path' => $relativePath,
             'filename' => $safeName,
-            'mime_type' => $mime,
+            'mime_type' => $storedMime,
             'size' => $fileSize,
             'is_primary' => $isPrimary,
         ]);
