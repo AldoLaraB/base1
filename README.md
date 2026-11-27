@@ -1,59 +1,292 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Base1 — Laravel 13 Starter Kit
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A reusable Laravel starter kit for future projects: authentication, roles and permissions, API tokens, polymorphic media, avatars, profile management and a Pest test suite.
 
-## About Laravel
+This repository is a **base**, not a finished product. Product-specific domain code should live in the projects that extend it.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Component | Version |
+|---|---|
+| Laravel | 13.x |
+| PHP | 8.3–8.5 (recommended 8.4) |
+| Authentication | Laravel Breeze 2.4 |
+| API | Laravel Sanctum 4.5 |
+| Roles & permissions | `spatie/laravel-permission` 8.x |
+| Images | `intervention/image` 3.x |
+| Frontend | Blade + Alpine.js + Tailwind CSS 3 + Vite 7 |
+| Tests | Pest 4 |
+| Code style | Laravel Pint |
 
-## Learning Laravel
+> **Laravel 13 requires PHP 8.3 or higher.** The `composer.json` constraint is `^8.3`.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+---
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## What is included
 
-## Laravel Sponsors
+- Session authentication (Breeze): login, registration, password reset, email verification, password confirmation.
+- Profile management: update name/email, change password, delete account.
+- Roles and permissions with Spatie:
+  - `admin`, `editor`, `user` roles;
+  - base permissions for users, profiles and media.
+- API authentication with Sanctum:
+  - `POST /api/login`
+  - `POST /api/register`
+  - `GET /api/user`
+  - `GET /api/me`
+  - `POST /api/logout`
+- Polymorphic media library:
+  - `Media` model + `HasMedia` trait;
+  - collections: `avatar`, `content`, `post`, `gallery`, `default`;
+  - primary media per collection;
+  - automatic image optimisation with Intervention Image;
+  - automatic cleanup of files and empty directories.
+- Avatar management:
+  - upload/replace/delete;
+  - one primary avatar per user.
+- Pest tests for auth, profile, API, roles, seeder, media and avatar.
+- Laravel 13 security defaults:
+  - session serialization set to `json`;
+  - cache `serializable_classes` set to `false`.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## What is not included yet
 
-### Premium Partners
+These are extension points for the projects built on this base:
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+- a complete blog/Post module (CRUD, categories, SEO, translations);
+- an admin UI (the base provides roles and permissions, not an admin panel);
+- settings management;
+- multilingual content management;
+- SEO tooling (sitemap, canonical, hreflang, structured data);
+- payment/billing modules.
 
-## Contributing
+The media foundation is ready to support blog/content images, but the blog domain itself must be added by the consuming project or in a future base release.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## Requirements
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- PHP 8.3+
+- Composer 2
+- Node.js 20.19+ (or 22.12+) and npm
+- MySQL 8+ (or SQLite for local development)
+- PHP extensions required by Laravel (ctype, curl, dom, fileinfo, filter, hash, mbstring, openssl, pcre, pdo, session, tokenizer, xml)
+- GD or Imagick for image processing
 
-## Security Vulnerabilities
+---
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Installation
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
+php artisan storage:link
+npm install
+npm run build
+php artisan serve
+```
+
+### Seed the base data
+
+```bash
+php artisan db:seed
+```
+
+This creates:
+
+- roles and permissions (`admin`, `editor`, `user`);
+- a development admin user:
+  - email: `admin@example.com`
+  - password: `password123` (override with `ADMIN_PASSWORD` in `.env`)
+
+**Change the admin password before using this in any shared environment.**
+
+---
+
+## Media and avatars
+
+The `HasMedia` trait is available on `User` and can be added to any Eloquent model:
+
+```php
+use App\Traits\HasMedia;
+
+class Post extends Model
+{
+    use HasMedia;
+}
+```
+
+### Upload media
+
+```php
+$user->addMedia($request->file('avatar'), 'avatar', true);
+$user->addMedia($request->file('cover'), 'content', true);
+$user->addMedia($request->file('photo'), 'gallery');
+```
+
+The trait:
+
+- validates MIME type and extension;
+- stores files on the `public` disk;
+- optimises images according to the collection;
+- saves metadata in the `media` table;
+- can mark a media item as primary for its collection.
+
+### Read media
+
+```php
+$avatar = $user->primaryMedia('avatar');
+$gallery = $user->getMediaByCollection('gallery');
+
+$avatar?->getUrl();
+$avatar?->getUrl('thumb'); // uses thumb_<filename> if it exists
+```
+
+### Delete media
+
+```php
+$user->deleteMedia($avatar);
+```
+
+Deleting a media item removes the physical file, the database record and any empty directories.
+
+### Storage notes
+
+- Files are stored in `storage/app/public`.
+- Run `php artisan storage:link` to expose them under `/storage`.
+- The `public` disk is configured in `config/filesystems.php`.
+
+### Image library note
+
+This base uses **Intervention Image 3 directly** through `Intervention\Image\ImageManager`.
+
+Laravel 13 ships its own image API (`Illuminate\Image`) which requires Intervention Image 4.2+. The two integrations can conflict on the shared `image` container binding, so this base intentionally does not use `intervention/image-laravel` or Laravel's `image` binding for the media pipeline. If you migrate to Laravel's image API:
+
+1. upgrade `intervention/image` to `^4.2`;
+2. adapt `HasMedia` to the new API;
+3. remove the direct `ImageManager` usage.
+
+---
+
+## Roles and permissions
+
+```php
+$user->assignRole('admin');
+$user->hasRole('admin');
+$user->isAdmin();
+$user->givePermissionTo('media.upload');
+$user->can('media.delete');
+```
+
+The base ships with:
+
+| Role | Permissions |
+|---|---|
+| `admin` | all base permissions |
+| `editor` | profile + media view/upload |
+| `user` | profile view/edit |
+
+---
+
+## API
+
+Obtain a token:
+
+```http
+POST /api/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.com",
+  "password": "password123"
+}
+```
+
+Use the token:
+
+```http
+GET /api/me
+Authorization: Bearer <token>
+```
+
+The API returns the user through `App\Http\Resources\UserResource`, including roles, permissions and avatar metadata when loaded.
+
+---
+
+## Testing
+
+```bash
+php artisan test
+```
+
+Current suite covers:
+
+- authentication (login, logout, password reset/update, email verification);
+- profile management;
+- API login, profile and registration;
+- roles and admin seeder;
+- avatar upload, replacement and deletion;
+- media collections;
+- application smoke test.
+
+Code style:
+
+```bash
+vendor/bin/pint --test
+```
+
+> The existing base contains some pre-existing style issues outside the recently touched files. Run Pint on the files you change, or format the whole base in a dedicated commit.
+
+---
+
+## Upgrade notes (Laravel 12 → 13)
+
+This base was upgraded to Laravel 13 with the following changes:
+
+- `laravel/framework` `^13.0`;
+- `laravel/tinker` `^3.0`;
+- `laravel/sanctum` `^4.5`;
+- `spatie/laravel-permission` `^8.5`;
+- `laravel/breeze` `^2.4`;
+- `laravel/pail` `^1.3`;
+- `laravel/pint` `^1.32`;
+- `laravel/sail` `^1.71`;
+- `pestphp/pest` `^4.7` and `pestphp/pest-plugin-laravel` `^4.1`;
+- PHP minimum `^8.3`;
+- removed `intervention/image-laravel`; added `intervention/image` directly;
+- added `HasFactory` and `Notifiable` to the `User` model (missing in the previous base);
+- media storage now uses the configured `public` disk instead of a hardcoded `storage_path`;
+- admin seeder now assigns the `admin` role and runs after the role/permission seeder;
+- session serialization set to `json`;
+- cache `serializable_classes` set to `false`.
+
+After pulling the upgrade:
+
+```bash
+composer install
+npm install
+npm run build
+php artisan migrate
+php artisan db:seed
+```
+
+---
+
+## Project conventions
+
+- Keep generic capabilities in this base.
+- Keep product/domain code in the consuming project.
+- Do not modify vendor code.
+- Add a test for every new base capability.
+- Run `php artisan test` and `vendor/bin/pint` before committing.
+- Do not commit `.env`, secrets or generated storage files.
+
+---
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+MIT.
