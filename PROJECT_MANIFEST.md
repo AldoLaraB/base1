@@ -1,633 +1,620 @@
-# PROJECT_MANIFEST.md
+# PROJECT_MANIFEST.md — Base1 Starter Kit
 
-## 1. Panoramica del Progetto
-
-| Campo            | Valore                                                                                                      |
-| ---------------- | ----------------------------------------------------------------------------------------------------------- |
-| **Nome**         | Laravel Base Application                                                                                    |
-| **Tipo**         | Web Application (Laravel 12)                                                                                |
-| **Descrizione**  | Skeleton application per Laravel framework con sistema di gestione media (immagini) e autenticazione utente |
-| **Licenza**      | MIT                                                                                                         |
-| **Versione PHP** | ^8.2 (minimo 8.2, compatibile 8.3, 8.4+)                                                                    |
+**Ultimo aggiornamento:** 27 novembre 2026
+**Repository:** `AldoLaraB/base1`
+**Branch stabile:** `master`
+**Ultimo commit:** `5c65eaf`
+**Release di riferimento:** commit `1f7667f` (messaggio `v1.0.0-laravel13`, tag git ancora da creare)
 
 ---
 
-## 2. Stack Tecnologico
+## 0. Cos'è Base1 (e cosa non è)
 
-### Backend
+**Base1 è uno starter kit Laravel riutilizzabile, non un progetto.**
 
-- **Framework**: Laravel 12.0
-- **PHP**: ^8.2 (PHP 8.2+)
-- **Database**: SQLite (default), supporta MySQL/PostgreSQL
-- **Image Processing**: intervention/image-laravel ^1.5
+Serve a creare rapidamente nuovi progetti Laravel partendo da una base già solida: autenticazione, ruoli, permessi, media, avatar, API, blog, test e configurazione di sicurezza.
 
-### Frontend
+### Base1 è
+- una base tecnica;
+- un acceleratore per nuovi progetti;
+- un insieme di moduli generici e testati;
+- un repository di riferimento con versioni e tag;
+- un punto di partenza da copiare/adattare.
 
-- **Build Tool**: Vite 7.0.7
-- **CSS Framework**: Tailwind CSS 3.1.0
-- **JavaScript**: Alpine.js 3.4.2, Axios 1.11.0
-- **Forms**: @tailwindcss/forms 0.5.2
+### Base1 non è
+- APT;
+- Torneo;
+- un prodotto finito;
+- un dominio applicativo;
+- un contenitore di logica di business specifica;
+- un progetto da deployare “così com'è” in produzione.
 
-### Development Tools
-
-- **Testing**: Pest PHP 4.3 + pest-plugin-laravel 4.0
-- **Code Style**: Laravel Pint 1.24
-- **Scaffolding**: Laravel Breeze 2.3 (authentication)
-- **Dev Server**: Laravel Sail 1.41
-
----
-
-## 3. Struttura del Database
-
-### Tabella `users`
-
-| Colonna           | Tipo      | Note                                   |
-| ----------------- | --------- | -------------------------------------- |
-| id                | bigint    | Primary key                            |
-| name              | string    | Nome utente                            |
-| email             | string    | Email univoca                          |
-| email_verified_at | timestamp | Data verifica email                    |
-| password          | string    | Password hashed                        |
-| remember_token    | string    | Token remember                         |
-| is_active         | boolean   | Stato attivo/disattivo (default: true) |
-| created_at        | timestamp |                                        |
-| updated_at        | timestamp |                                        |
-
-> **Nota**: Il campo `role` è stato rimosso. La gestione ruoli è ora gestita da Spatie Permission.
-
-### Tabella `media`
-
-| Colonna    | Tipo            | Note                                  |
-| ---------- | --------------- | ------------------------------------- |
-| id         | bigint          | Primary key                           |
-| model_id   | bigint          | ID del modello associato (morph)      |
-| model_type | string          | Tipo modello (es. App\Models\User)    |
-| collection | string          | Collezione (avatar, gallery, default) |
-| disk       | string          | Disk storage (default: 'public')      |
-| path       | string          | Percorso file                         |
-| filename   | string          | Nome file                             |
-| mime_type  | string          | Tipo MIME                             |
-| size       | unsignedInteger | Dimensione file                       |
-| width      | unsignedInteger | Larghezza immagine                    |
-| height     | unsignedInteger | Altezza immagine                      |
-| order      | unsignedInteger | Ordinamento                           |
-| is_primary | boolean         | Immagine primaria                     |
-| created_at | timestamp       |                                       |
-| updated_at | timestamp       |                                       |
+> **Regola d'oro:** se una funzionalità serve solo a un progetto specifico, non deve entrare nel core di Base1. Può diventare un modulo opzionale o restare nel progetto consumatore.
 
 ---
 
-## 4. Modelli (Eloquent)
+## 1. Scopo e principi
 
-### User Model
+Base1 deve rendere ogni nuovo progetto:
 
-**Path**: `app/Models/User.php`
+- **più veloce da avviare**;
+- **più sicuro by default**;
+- **più coerente** come struttura e convenzioni;
+- **più facile da testare**;
+- **più facile da aggiornare** quando Base1 evolve.
 
-- Estende `Authenticatable`
-- Usa trait: `HasApiTokens`, `HasMedia`, `HasRoles`
-- Campi fillable: `name`, `email`, `password`, `is_active`
-- Metodo `isAdmin()`: verifica se ha ruolo admin
-- Evento `deleting`: cancella avatar e gallery alla rimozione utente
+### Principi guida
 
-### Media Model
-
-**Path**: `app/Models/Media.php`
-
-- Rappresenta file media (immagini)
-- Relazione morphTo `model()` per associazione polimorfica
-- Accessor `url`: URL completo del media
-- Accessor `fullPath`: percorso fisico del file
-
----
-
-## 5. Trait
-
-### HasMedia Trait
-
-**Path**: `app/Traits/HasMedia.php`
-
-Metodi disponibili:
-
-- `media()`: relazione morphMany
-- `primaryMedia($collection)`: ottiene media primario
-- `getMediaByCollection($collection)`: ottiene tutti i media di una collezione
-- `addMedia($file, $collection, $isPrimary)`: aggiunge nuovo media con validazione
-
-Validazione file:
-
-- MIME consentiti: `image/jpeg`, `image/png`, `image/gif`, `image/webp`
-- Estensioni: `jpg`, `jpeg`, `png`, `gif`, `webp`
+1. **Core stabile, moduli opzionali.**
+2. **Nessun dominio specifico nel core.**
+3. **Ogni capability ha test.**
+4. **Ogni scelta tecnica è documentata.**
+5. **Sicurezza e autorizzazione non sono opzionali.**
+6. **La documentazione fa parte del prodotto.**
+7. **Le release sono versionate con tag.**
+8. **Un nuovo progetto deve poter partire in pochi minuti.**
 
 ---
 
-## 6. Controller
+## 2. Stato attuale del repository
 
-### ProfileController
+| Campo | Valore |
+|---|---|
+| Framework | Laravel 13.x |
+| PHP | `^8.3` (consigliato 8.4) |
+| Database | MySQL 8+ / SQLite per test e sviluppo locale |
+| Auth web | Laravel Breeze 2.4 |
+| API | Laravel Sanctum 4.5 |
+| Ruoli e permessi | `spatie/laravel-permission` 8.x |
+| Media | `intervention/image` 3.x + `HasMedia` polimorfico |
+| Blog editor | Quill 2 |
+| Sanitizzazione HTML | `mews/purifier` 3.4 |
+| Frontend | Blade + Alpine.js + Tailwind CSS 3 + Vite 7 |
+| Test | Pest 4 |
+| Code style | Laravel Pint |
+| Ultima suite | **89 test passati, 247 assertions** |
+| Vulnerabilità npm | 0 |
 
-**Path**: `app/Http/Controllers/ProfileController.php`
+### Cosa contiene oggi
 
-- `edit(Request)`: mostra form modifica profilo
-- `update(ProfileUpdateRequest)`: aggiorna dati profilo
-- `destroy(Request)`: elimina account utente
-
-### AvatarController
-
-**Path**: `app/Http/Controllers/Profile/AvatarController.php`
-
-- `edit()`: mostra form modifica avatar
-- `update(Request)`: carica nuovo avatar
-- `destroy()`: elimina avatar
-
----
-
-## 7. Request Validation
-
-### ProfileUpdateRequest
-
-**Path**: `app/Http/Requests/ProfileUpdateRequest.php`
-
-- `name`: required, string, max:255
-- `email`: required, string, lowercase, email, max:255, unique (ignore current user)
-
----
-
-## 8. Route
-
-### web.php
-
-**Path**: `routes/web.php`
-
-| Metodo | URI             | Controller                | Middleware     | Nome rotta             |
-| ------ | --------------- | ------------------------- | -------------- | ---------------------- |
-| GET    | /               | closure                   | -              | -                      |
-| GET    | /dashboard      | closure                   | auth, verified | dashboard              |
-| GET    | /profile        | ProfileController@edit    | auth           | profile.edit           |
-| PATCH  | /profile        | ProfileController@update  | auth           | profile.update         |
-| DELETE | /profile        | ProfileController@destroy | auth           | profile.destroy        |
-| GET    | /profile/avatar | AvatarController@edit     | auth           | profile.avatar         |
-| PUT    | /profile/avatar | AvatarController@update   | auth           | profile.avatar.update  |
-| DELETE | /profile/avatar | AvatarController@destroy  | auth           | profile.avatar.destroy |
-
-Rotte auth.php (Breeze):
-
-- Login, Register, Logout, Password Reset, Email Verification
+- Autenticazione completa (login, registrazione, reset password, verifica email).
+- Profilo utente, cambio password, cancellazione account.
+- Ruoli e permessi con Spatie (`admin`, `editor`, `user`).
+- API auth con Sanctum e `UserResource`.
+- Media polimorfici e avatar.
+- Blog con editor WYSIWYG, tag, commenti, newsletter, SEO e sitemap.
+- Middleware admin e policy di autorizzazione.
+- Test Pest per auth, profilo, API, ruoli, media, avatar e blog.
 
 ---
 
-## 9. API REST
+## 3. Architettura: Core + Moduli + Dominio
 
-### API Authentication
+Base1 deve essere pensato su tre livelli.
 
-**Framework**: Laravel Sanctum (token-based authentication)
+| Livello | Cosa contiene | Sempre presente? |
+|---|---|---|
+| **Core** | Auth, utenti, ruoli, permessi, profilo, avatar, media, API auth, layout, test, sicurezza | Sì |
+| **Moduli opzionali** | Blog, newsletter, admin panel, impostazioni, contenuti, SEO avanzato | Attivabili/rimovibili |
+| **Dominio** | APT, Torneo, e-commerce, gestionale, ecc. | Mai dentro Base1 |
 
-### API Routes
+### Core
 
-**Path**: `routes/api.php`
+Il core è ciò che serve praticamente a ogni progetto:
 
-| Metodo | URI           | Controller              | Middleware   | Descrizione               |
-| ------ | ------------- | ----------------------- | ------------ | ------------------------- |
-| POST   | /api/login    | AuthController@login    | -            | Login e generazione token |
-| POST   | /api/register | AuthController@register | -            | Registrazione utente      |
-| GET    | /api/user     | closure                 | auth:sanctum | Info utente corrente      |
-| GET    | /api/me       | AuthController@me       | auth:sanctum | Info dettagliate utente   |
-| POST   | /api/logout   | AuthController@logout   | auth:sanctum | Logout e revoca token     |
+- `User`, `Media`, ruoli e permessi;
+- Breeze + Sanctum;
+- profilo e avatar;
+- `HasMedia`;
+- layout base;
+- eccezioni e sicurezza;
+- test dei mattoni fondamentali.
 
-### API Resources
+### Moduli opzionali
 
-#### UserResource
+I moduli sono funzionalità utili ma non universali. Devono poter essere:
 
-**Path**: `app/Http/Resources/UserResource.php`
+- inclusi;
+- esclusi;
+- rimossi senza rompere il core;
+- documentati come opzionali.
 
-Trasforma il modello User in JSON strutturato per le API:
+**Modulo Blog** è oggi incluso nel repository, ma va considerato un modulo verticale, non parte del core. Un progetto senza blog dovrebbe poterlo rimuovere senza toccare auth, media o API.
 
-```json
-{
-    "id": 1,
-    "name": "Nome Utente",
-    "email": "user@example.com",
-    "email_verified_at": "2026-05-01T10:00:00.000000Z",
-    "is_active": true,
-    "roles": ["admin"],
-    "permissions": ["create-users", "edit-posts"],
-    "avatar": {
-        "id": 1,
-        "name": "avatar.jpg",
-        "url": "http://localhost/storage/1/avatar.jpg",
-        "thumb_url": "http://localhost/storage/1/conversions/avatar-thumb.jpg"
-    },
-    "created_at": "2026-05-01T10:00:00.000000Z",
-    "updated_at": "2026-05-01T10:00:00.000000Z"
-}
+### Dominio
+
+Il dominio non entra mai in Base1. Esempi di cose che devono restare fuori:
+
+- previsioni e valutazione forecast di APT;
+- tornei, squadre, giocatori e classifiche di Torneo;
+- regole di business specifiche;
+- entità e flussi di uno specifico prodotto.
+
+---
+
+## 4. Moduli inclusi
+
+### 4.1 Auth & Profilo (Core)
+
+- Login, registrazione, logout.
+- Reset password.
+- Verifica email.
+- Conferma password.
+- Modifica profilo.
+- Cambio password.
+- Cancellazione account.
+- Avatar con collection `avatar`.
+
+### 4.2 Ruoli e Permessi (Core)
+
+- Spatie Permission.
+- Ruoli: `admin`, `editor`, `user`.
+- Permessi base per utenti, profilo e media.
+- Middleware `admin`.
+- Policy per blog e commenti.
+- `User::isAdmin()`.
+
+### 4.3 Media (Core)
+
+- Tabella `media` polimorfica.
+- Trait `HasMedia`:
+  - `media()`;
+  - `primaryMedia()`;
+  - `getMediaByCollection()`;
+  - `addMedia()`;
+  - `deleteMedia()`.
+- Collection: `avatar`, `cover`, `content`, `post`, `gallery`, `default`.
+- Storage sul disk `public`.
+- Ottimizzazione immagini con Intervention Image.
+- Cover blog convertite in WebP.
+- Cleanup file e directory vuote.
+
+### 4.4 API (Core)
+
+- Sanctum.
+- `POST /api/login`.
+- `POST /api/register`.
+- `GET /api/user`.
+- `GET /api/me`.
+- `POST /api/logout`.
+- `UserResource` con ruoli, permessi e avatar.
+
+### 4.5 Blog (Modulo opzionale)
+
+Il blog è **monolingua inglese** e **admin-only** per la pubblicazione.
+
+#### Accesso
+
+- Chiunque può leggere i post pubblicati.
+- Solo `admin` può creare, modificare, pubblicare ed eliminare post.
+- `editor` e `user` non possono pubblicare.
+- Gli utenti autenticati possono commentare.
+- I guest possono leggere i commenti.
+- L’admin può nascondere, approvare o eliminare commenti.
+
+#### Contenuti
+
+- Post in bozza o pubblicati.
+- Pubblicazione programmata tramite `published_at`.
+- Slug generato alla creazione e mantenuto stabile.
+- Tag e pagine tag.
+- Cover image tramite media.
+- Editor Quill.
+- HTML sanitizzato con HTMLPurifier.
+- Embed YouTube normalizzati; iframe estranei rimossi.
+- Commenti con moderazione admin.
+
+#### SEO
+
+- Title, description, canonical, robots.
+- Open Graph e Twitter Card.
+- JSON-LD `BlogPosting` e `BreadcrumbList`.
+- Sitemap blog (`public/blog-sitemap.xml`).
+- `robots.txt` aggiornato.
+
+#### Newsletter
+
+- Iscrizione opt-in.
+- Token di unsubscribe.
+- Invio email in coda ai soli iscritti attivi.
+- `notified_at` per evitare invii doppi.
+- Post programmati notificati dal comando `blog:notify-scheduled`.
+- Pannello admin per gli iscritti.
+
+#### Route blog
+
+Pubbliche:
+
+```text
+GET  /blog
+GET  /blog/{slug}
+GET  /blog/tag/{tag}
+POST /blog/{slug}/comments          (auth)
+DELETE /blog/comments/{comment}     (auth + policy)
+POST /newsletter/subscribe
+GET  /newsletter/unsubscribe/{token}
 ```
 
-**Campi condizionali**:
+Admin:
 
-- `roles` e `permissions`: caricati solo se richiesta relazione
-- `avatar`: incluso solo se caricati i media
-
-### API Controller
-
-#### AuthController (API)
-
-**Path**: `app/Http/Controllers/Api/AuthController.php`
-
-Metodi:
-
-- `login(Request)`: autentica utente, verifica `is_active`, genera token Sanctum
-- `register(Request)`: registrazione nuovo utente (da implementare)
-- `me(Request)`: informazioni dettagliate utente autenticato
-- `logout(Request)`: revoca token corrente
-
-**Validazione login**:
-
-- Controlla credenziali (email/password)
-- Verifica campo `is_active = true`
-- Restituisce errore se account disattivato
-
----
-
-## 10. View
-
-### Blade Templates
-
-**Path**: `resources/views/`
-
-| File                                                       | Descrizione               |
-| ---------------------------------------------------------- | ------------------------- |
-| welcome.blade.php                                          | Pagina iniziale           |
-| dashboard.blade.php                                        | Dashboard utente loggato  |
-| profile/edit.blade.php                                     | Pagina modifica profilo   |
-| profile/avatar.blade.php                                   | Pagina modifica avatar    |
-| profile/partials/update-profile-information-form.blade.php | Form info profilo         |
-| profile/partials/update-password-form.blade.php            | Form cambio password      |
-| profile/partials/delete-user-form.blade.php                | Form eliminazione account |
-
-Layout: usa componenti Blade Laravel (x-app-layout, x-slot)
-
----
-
-## 11. Seeder
-
-### AdminUserSeeder
-
-**Path**: `database/seeders/AdminUserSeeder.php`
-
-Crea utente amministratore:
-
-- **Email**: admin@example.com
-- **Password**: password123
-- **Nome**: Amministratore
-- **Ruolo**: admin (assegnato via Spatie)
-- **is_active**: true
-
-> **Nota**: Il ruolo viene assegnato da `RolePermissionSeeder`, non direttamente da questo seeder.
-
----
-
-## 12. Configurazione
-
-### config/app.php
-
-- Nome: Laravel (default)
-- Environment: production (default)
-- Debug: false (default)
-- URL: http://localhost
-
-### config/database.php
-
-- Default: SQLite
-- Supporta: mysql, pgsql, sqlsrv
-
-### config/auth.php
-
-- Guard: web (session)
-- Provider: users (eloquent)
-- Password broker: users
-
----
-
-## 13. Dipendenze Composer
-
-### require
-
-```json
-{
-    "php": "^8.2",
-    "laravel/framework": "^12.0",
-    "laravel/tinker": "^2.10.1",
-    "intervention/image-laravel": "^1.5",
-    "spatie/laravel-permission": "^7.0",
-    "laravel/sanctum": "^4.0"
-}
+```text
+GET    /admin/blog
+GET    /admin/blog/create
+POST   /admin/blog
+GET    /admin/blog/{post}/edit
+PUT    /admin/blog/{post}
+DELETE /admin/blog/{post}
+GET    /admin/blog/{post}/comments
+PATCH  /admin/blog/comments/{comment}/toggle
+DELETE /admin/blog/comments/{comment}
+GET    /admin/blog/newsletter/subscribers
+DELETE /admin/blog/newsletter/subscribers/{subscriber}
 ```
 
-> **Nota**: `^8.2` significa PHP 8.2 o superiore (8.3, 8.4, ecc.)
-
-### require-dev
-
-```json
-{
-    "fakerphp/faker": "^1.23",
-    "laravel/breeze": "^2.3",
-    "laravel/pail": "^1.2.2",
-    "laravel/pint": "^1.24",
-    "laravel/sail": "^1.41",
-    "mockery/mockery": "^1.6",
-    "nunomaduro/collision": "^8.6",
-    "pestphp/pest": "^4.3",
-    "pestphp/pest-plugin-laravel": "^4.0"
-}
-```
-
----
-
-## 14. Dipendenze npm
-
-### devDependencies
-
-```json
-{
-    "@tailwindcss/forms": "^0.5.2",
-    "@tailwindcss/vite": "^4.0.0",
-    "alpinejs": "^3.4.2",
-    "autoprefixer": "^10.4.2",
-    "axios": "^1.11.0",
-    "concurrently": "^9.0.1",
-    "laravel-vite-plugin": "^2.0.0",
-    "postcss": "^8.4.31",
-    "tailwindcss": "^3.1.0",
-    "vite": "^7.0.7"
-}
-```
-
----
-
-## 15. Script npm
-
-| Script | Comando    | Descrizione        |
-| ------ | ---------- | ------------------ |
-| build  | vite build | Build produzione   |
-| dev    | vite       | Development server |
-
----
-
-## 16. Script Composer
-
-| Script                    | Comando        | Descrizione             |
-| ------------------------- | -------------- | ----------------------- |
-| setup                     | composer setup | Setup completo progetto |
-| dev                       | (various)      | Development commands    |
-| post-root-package-install | (scripts)      | Post install            |
-| post-create-project-cmd   | (scripts)      | Post create project     |
-
----
-
-## 17. Test
-
-### Feature Tests
-
-- `tests/Feature/ExampleTest.php`
-- `tests/Feature/ProfileTest.php`
-- `tests/Feature/Auth/`
-
-### Unit Tests
-
-- `tests/Unit/ExampleTest.php`
-
-Framework: Pest PHP
-
----
-
-## 18. Struttura File Principali
-
-```
-base1/
-├── app/
-│   ├── Http/
-│   │   ├── Controllers/
-│   │   │   ├── Api/
-│   │   │   │   └── AuthController.php
-│   │   │   ├── Profile/
-│   │   │   │   └── AvatarController.php
-│   │   │   └── ProfileController.php
-│   │   ├── Requests/
-│   │   │   └── ProfileUpdateRequest.php
-│   │   └── Resources/
-│   │       └── UserResource.php
-│   ├── Models/
-│   │   ├── Media.php
-│   │   └── User.php
-│   ├── Traits/
-│   │   └── HasMedia.php
-│   └── Providers/
-│       └── AppServiceProvider.php
-├── bootstrap/
-│   ├── app.php
-│   └── providers.php
-├── config/
-│   ├── app.php
-│   ├── auth.php
-│   ├── database.php
-│   └── (altri config)
-├── database/
-│   ├── migrations/
-│   │   ├── 0001_01_01_000000_create_users_table.php
-│   │   ├── 0001_01_01_000001_create_cache_table.php
-│   │   ├── 0001_01_01_000002_create_jobs_table.php
-│   │   └── 2026_02_16_105304_create_media_table.php│   │   ├── 2026_04_30_000000_create_permission_tables.php
-│   │   └── 2026_05_01_071708_create_personal_access_tokens_table
-│   └── seeders/
-│       ├── AdminUserSeeder.php
-│       ├── DatabaseSeeder.php
-│       └── RolePermissionSeeder.php
-├── public/
-│   ├── index.php
-│   └── (altri file pubblici)
-├── resources/
-│   ├── css/
-│   │   └── app.css
-│   ├── js/
-│   │   ├── app.js
-│   │   └── bootstrap.js
-│   └── views/
-│       ├── dashboard.blade.php
-│       ├── welcome.blade.php
-│       └── profile/
-│           ├── edit.blade.php
-│           ├── avatar.blade.php
-│           └── partials/
-├── routes/
-│   ├── web.php
-│   ├── api.php
-│   ├── auth.php
-│   └── console.php
-├── tests/
-│   ├── Feature/
-│   │   ├── ExampleTest.php
-│   │   └── ProfileTest.php
-│   └── Unit/
-│       └── ExampleTest.php
-├── composer.json
-├── package.json
-├── vite.config.js
-├── tailwind.config.js
-└── phpunit.xml
-```
-
----
-
-## 19. Note di Implementazione
-
-### Sistema Media
-
-- Il sistema media è implementato con pattern **Morph** (polimorfico)
-- Un singolo modello `Media` può essere associato a qualsiasi entità (User, Product, Post, ecc.)
-- La tabella `media` usa `model_id` + `model_type` per le relazioni polimorfiche
-- Il trait `HasMedia` fornisce metodi utility per gestire upload, cancellazione e recupero media
-
-### Gestione Avatar
-
-- Gli avatar sono memorizzati nella collection 'avatar'
-- Un utente può avere un solo avatar primario (`is_primary = true`)
-- Alla cancellazione dell'utente, avatar e gallery vengono eliminati automaticamente
-
-### Autenticazione
-
-- Usa **Laravel Breeze** per autenticazione completa
-- Include: login, registrazione, logout, reset password, verifica email
-- Middleware `auth` e `verified` per protezione route
-
-### API REST
-
-- Autenticazione basata su **Laravel Sanctum** (token bearer)
-- **UserResource** per strutturare risposte JSON consistenti
-- Campo `is_active` verificato nel login API
-- Route protette con middleware `auth:sanctum`
-- Supporto lazy loading per relazioni (roles, permissions, media)
-
-### Ruoli Utente
-
-- Gestiti da **Spatie Permission** (tabelle separate)
-- Ruoli disponibili: 'admin', 'editor', 'user'
-- Campo `is_active`: boolean per attivare/disattivare utenti
-- Metodo `isAdmin()` per verifica rapida
-
----
-
-## 20. Comandi Utili
+#### Comandi e scheduler
 
 ```bash
-# Setup progetto
+php artisan blog:sitemap
+php artisan blog:notify-scheduled
+```
+
+Scheduler in `routes/console.php`:
+
+- `blog:sitemap` → giornaliero;
+- `blog:notify-scheduled` → ogni 5 minuti.
+
+In produzione serve un queue worker per le email e un cron per lo scheduler.
+
+---
+
+## 5. Cosa NON deve entrare in Base1
+
+Non inserire nel core:
+
+- entità di dominio (forecast, tornei, ordini, prodotti, ecc.);
+- regole di business specifiche;
+- route o viste legate a un singolo cliente;
+- credenziali o dati reali;
+- segreti;
+- logiche di pagamento;
+- integrazioni provider specifiche non astratte.
+
+Se una funzionalità è riutilizzabile, va nel core o in un modulo con contratto chiaro. Se non lo è, resta nel progetto consumatore.
+
+---
+
+## 6. Struttura del progetto
+
+```text
+base1/
+├── app/
+│   ├── Actions/
+│   │   └── Blog/
+│   ├── Console/Commands/Blog/
+│   ├── Enums/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   ├── Admin/Blog/
+│   │   │   ├── Api/
+│   │   │   ├── Auth/
+│   │   │   ├── Blog/
+│   │   │   └── Profile/
+│   │   ├── Middleware/
+│   │   ├── Requests/
+│   │   └── Resources/
+│   ├── Jobs/Blog/
+│   ├── Mail/Blog/
+│   ├── Models/
+│   ├── Observers/Blog/
+│   ├── Policies/
+│   ├── Providers/
+│   ├── Services/Blog/
+│   └── Traits/
+├── config/
+│   ├── blog.php
+│   ├── purifier.php
+│   └── seo.php
+├── database/
+│   ├── factories/
+│   ├── migrations/
+│   └── seeders/
+├── resources/
+│   ├── css/
+│   ├── js/
+│   └── views/
+│       ├── admin/blog/
+│       ├── blog/
+│       ├── components/
+│       ├── emails/blog/
+│       └── layouts/
+├── routes/
+│   ├── api.php
+│   ├── auth.php
+│   ├── blog.php
+│   ├── console.php
+│   └── web.php
+├── tests/
+│   ├── Feature/
+│   └── Unit/
+└── PROJECT_MANIFEST.md
+```
+
+---
+
+## 7. Database
+
+### Tabelle core
+
+- `users`
+- `media`
+- `password_reset_tokens`
+- `sessions`
+- `cache`
+- `cache_locks`
+- `jobs`
+- `job_batches`
+- `failed_jobs`
+- `personal_access_tokens`
+- tabelle Spatie Permission
+
+### Tabelle modulo blog
+
+- `posts`
+- `tags`
+- `post_tag`
+- `comments`
+- `newsletter_subscribers`
+
+### `posts`
+
+| Colonna | Tipo | Note |
+|---|---|---|
+| id | bigint | PK |
+| user_id | foreignId nullable | autore |
+| title | string | |
+| slug | string unique | stabile dopo la creazione |
+| content | longText | HTML o Markdown |
+| status | string | `draft`, `published` |
+| published_at | timestamp nullable | pubblicazione/programmazione |
+| notified_at | timestamp nullable | newsletter |
+| views | unsignedBigInteger | |
+| timestamps | | |
+
+### `comments`
+
+| Colonna | Tipo | Note |
+|---|---|---|
+| id | bigint | PK |
+| post_id | foreignId | cascade delete |
+| user_id | foreignId nullable | null on delete |
+| content | text | |
+| is_approved | boolean | default true |
+| timestamps | | |
+
+### `newsletter_subscribers`
+
+| Colonna | Tipo | Note |
+|---|---|---|
+| id | bigint | PK |
+| email | string unique | |
+| token | string(64) unique | unsubscribe |
+| subscribed_at | timestamp nullable | |
+| unsubscribed_at | timestamp nullable | |
+| timestamps | | |
+
+---
+
+## 8. Modelli principali
+
+- `User`: auth, ruoli, media, avatar, `isAdmin()`.
+- `Media`: media polimorfici, URL, path, conversioni.
+- `Post`: blog, stato, visibilità, contenuto sicuro, cover.
+- `Tag`: tassonomia e tag pubblicati.
+- `Comment`: commenti e approvazione.
+- `NewsletterSubscriber`: iscrizione, token, unsubscribe.
+
+---
+
+## 9. Sicurezza
+
+- Breeze + Sanctum.
+- Ruoli e permessi Spatie.
+- Middleware `admin` per l’area blog.
+- Policy `PostPolicy` e `CommentPolicy`.
+- FormRequest per validazione.
+- Nessun `$request->all()` nei nuovi flussi.
+- HTMLPurifier per il contenuto blog.
+- Upload media validati e ri-encodati.
+- Cover in WebP.
+- Rate limit su commenti e newsletter.
+- CSRF standard Laravel 13.
+- Session serialization JSON.
+- Cache `serializable_classes = false`.
+- Newsletter opt-in con unsubscribe.
+
+---
+
+## 10. Test e qualità
+
+### Suite attuale
+
+```text
+89 test passati
+247 assertions
+```
+
+Copertura:
+
+- auth e profilo;
+- API;
+- ruoli e seeder;
+- media e avatar;
+- blog pubblico;
+- admin blog;
+- commenti e moderazione;
+- newsletter e unsubscribe;
+- post programmati;
+- SEO/JSON-LD;
+- sitemap;
+- normalizzazione video embed.
+
+### Comandi
+
+```bash
+npm run build
+php artisan test
+vendor/bin/pint --test
+composer validate
+npm audit
+```
+
+### Limiti attuali
+
+- Nessun test browser/E2E (Dusk o simile).
+- Email e queue testate con fake, non con invio reale.
+- Nessun test di carico/performance.
+- Larastan/PHPStan non ancora configurato.
+- CI GitHub Actions non ancora presente.
+- Pint globale ha ancora problemi preesistenti fuori dai file recenti.
+
+---
+
+## 11. Setup di un nuovo progetto da Base1
+
+Checklist consigliata:
+
+1. Clonare/copiare Base1 nel nuovo repository.
+2. Rinominare `APP_NAME` e configurare `.env`.
+3. `composer install`.
+4. `npm install`.
+5. `php artisan key:generate`.
+6. `php artisan migrate`.
+7. `php artisan db:seed`.
+8. `php artisan storage:link`.
+9. `npm run build`.
+10. Aggiornare `config/seo.php` con nome, descrizione e logo del progetto.
+11. Decidere se tenere o rimuovere il modulo Blog.
+12. Aggiungere il dominio specifico **fuori** dal core.
+13. Scrivere test per il dominio.
+14. Aggiornare README e `PROJECT_MANIFEST.md` del nuovo progetto.
+15. Creare il primo tag del nuovo progetto.
+
+### Comandi base
+
+```bash
 composer install
 cp .env.example .env
 php artisan key:generate
 php artisan migrate
+php artisan db:seed
+php artisan storage:link
 npm install
-npm run dev
-
-# Seed database
-php artisan db:seed --class=AdminUserSeeder
-
-# Test
-./vendor/bin/pest
-
-# Code style
-./vendor/bin/pint
+npm run build
+php artisan serve
 ```
 
 ---
 
-## 20. Credenziali Default
+## 12. Criteri di valutazione di Base1
 
-| Campo          | Valore            |
-| -------------- | ----------------- |
-| Email Admin    | admin@example.com |
-| Password Admin | password123       |
+Base1 va giudicato come **starter kit**, non come applicazione.
 
----
+### Deve essere
 
-## 21. Sistema Ruoli e Permessi (Spatie)
+- **generico**: niente dominio specifico;
+- **disaccoppiato**: nessun riferimento a Torneo/APT o clienti;
+- **modulare**: core e moduli separabili;
+- **documentato**: setup, estensione, aggiornamento;
+- **testato**: ogni capability ha test;
+- **sicuro**: autorizzazioni, upload, sanitizzazione;
+- **aggiornabile**: dipendenze e upgrade path;
+- **versionato**: tag e changelog;
+- **veloce da avviare**: setup chiaro e ripetibile.
 
-### Tabelle Spatie Permission
+### Domande di audit
 
-| Tabella                 | Descrizione                  |
-| ----------------------- | ---------------------------- |
-| `permissions`           | Permessi singoli             |
-| `roles`                 | Ruoli utente                 |
-| `model_has_permissions` | Permessi assegnati a modelli |
-| `model_has_roles`       | Ruoli assegnati a modelli    |
-| `role_has_permissions`  | Relazione ruoli-permessi     |
-
-### Ruoli Creati
-
-| Ruolo    | Permessi                                             |
-| -------- | ---------------------------------------------------- |
-| `admin`  | Tutti i permessi                                     |
-| `editor` | profile.view, profile.edit, media.view, media.upload |
-| `user`   | profile.view, profile.edit                           |
-
-### Permessi Creati
-
-| Permesso       | Descrizione        |
-| -------------- | ------------------ |
-| `user.view`    | Visualizza utenti  |
-| `user.create`  | Crea utenti        |
-| `user.edit`    | Modifica utenti    |
-| `user.delete`  | Elimina utenti     |
-| `profile.view` | Visualizza profilo |
-| `profile.edit` | Modifica profilo   |
-| `media.view`   | Visualizza media   |
-| `media.upload` | Carica media       |
-| `media.delete` | Elimina media      |
-
-### Seeder
-
-- `database/seeders/RolePermissionSeeder.php` - Crea ruoli e permessi base
-
-### Metodi Helper (HasRoles Trait)
-
-- `$user->hasRole('admin')` - Verifica ruolo
-- `$user->assignRole('admin')` - Assegna ruolo
-- `$user->removeRole('admin')` - Rimuove ruolo
-- `$user->givePermissionTo('user.create')` - Assegna permesso
-- `$user->can('user.edit')` - Verifica permesso
+1. Un nuovo progetto può partire in meno di 30 minuti?
+2. Un progetto senza blog può rimuoverlo senza rompere il core?
+3. Ci sono riferimenti a un progetto specifico?
+4. Le migration e i seeder funzionano da zero?
+5. I test coprono i mattoni base?
+6. Le route admin sono davvero protette?
+7. I segreti sono fuori dal repository?
+8. La documentazione è sufficiente per un nuovo sviluppatore?
+9. Base1 è aggiornabile senza riscrivere i progetti?
+10. Il core è più piccolo del valore che aggiunge?
 
 ---
 
-## 22. API REST (Laravel Sanctum)
+## 13. Versioning e release
 
-### Endpoint API
+- Branch stabile: `master`.
+- Release attuale: commit `1f7667f` (messaggio `v1.0.0-laravel13`).
+- Tag git: ancora da creare.
+- Le modifiche vanno su branch dedicati.
+- Prima del merge: test, build, Pint, audit.
+- Dopo il merge: tag di release.
+- Aggiornare `PROJECT_MANIFEST.md` e `README.md` a ogni release.
 
-| Metodo | URI           | Controller              | Autenticazione | Descrizione                |
-| ------ | ------------- | ----------------------- | -------------- | -------------------------- |
-| POST   | /api/login    | AuthController@login    | No             | Login e ottenimento token  |
-| POST   | /api/register | AuthController@register | No             | Registrazione nuovo utente |
-| GET    | /api/me       | AuthController@me       | Sanctum        | Info utente corrente       |
-| POST   | /api/logout   | AuthController@logout   | Sanctum        | Revoca token               |
-| GET    | /api/user     | -                       | Sanctum        | User (default Laravel)     |
+### Prossimi tag suggeriti
 
-### Tabella Token
-
-- `personal_access_tokens` - Token API utente
-
-### Controller
-
-- `app/Http/Controllers/Api/AuthController.php`
-
-### Configurazione
-
-- `config/sanctum.php`
-
-### Trait User
-
-- `Laravel\Sanctum\HasApiTokens` - Gestione token API
-
-### Metodi Helper
-
-- `$user->createToken('name')` - Crea token
-- `$user->tokens` - Relazione token
-- `$user->currentAccessToken()` - Token corrente
+```text
+v1.1.0  — miglioramenti blog / documentazione
+v1.2.0  — CI, Larastan, hardening
+v2.0.0  — eventuale separazione Core + Moduli
+```
 
 ---
 
-_Documento generato automaticamente il 1 maggio 2026_
+## 14. Gap noti e prossimi passi
+
+### P0 — prima di usare Base1 su un nuovo progetto
+
+- Aggiungere CI GitHub Actions.
+- Aggiungere Larastan/PHPStan.
+- Decidere se il blog è un modulo opzionale o parte della base.
+- Documentare la procedura di rimozione del blog.
+- Verificare il setup da zero su un ambiente pulito.
+
+### P1 — qualità e manutenzione
+
+- Aggiungere test E2E sui flussi principali.
+- Configurare Larastan.
+- Uniformare Pint sull’intero repository.
+- Aggiungere changelog.
+- Aggiungere una pagina/modulo impostazioni, se serve a più progetti.
+- Valutare un admin panel generico.
+
+### P2 — evoluzione
+
+- Rendere il blog un pacchetto/modulo separato.
+- Aggiungere un sistema di feature flag per i moduli.
+- Aggiungere una vera pipeline di release.
+- Valutare un pacchetto Composer privato per il core.
+
+---
+
+## 15. Credenziali di sviluppo
+
+| Campo | Valore |
+|---|---|
+| Email admin | `admin@example.com` |
+| Password admin | `password123` |
+
+> Cambiare la password prima di qualsiasi ambiente condiviso. In produzione usare `ADMIN_PASSWORD` o una procedura sicura.
+
+---
+
+## 16. Changelog del manifest
+
+- **27/11/2026** — Riscrittura come manifest di Base1 Starter Kit.
+  - Laravel 13.
+  - PHP ^8.3.
+  - Blog module.
+  - Core + Moduli.
+  - Criteri di audit.
+  - Stato test e gap noti.
+
+---
+
+_Documento vivo. Aggiornarlo a ogni release o cambio strutturale di Base1._
