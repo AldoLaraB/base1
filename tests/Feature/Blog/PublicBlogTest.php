@@ -3,6 +3,12 @@
 use App\Models\Post;
 use App\Models\Tag;
 
+test('the welcome page links to the public blog', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee(route('blog.index'), false);
+});
+
 test('guests can view a published post', function () {
     $post = Post::factory()->published()->create();
 
